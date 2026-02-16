@@ -112,6 +112,31 @@ class TaskControllerTest {
     }
 
     @Test
+    void getTaskByIdShouldReturn200WithTask() throws Exception {
+        Task task = new Task(1L, "Test task", "Description", TaskStatus.PENDING, LocalDateTime.of(2026, 3, 1, 12, 0));
+        when(taskService.getTaskById(1L)).thenReturn(task);
+
+        mockMvc.perform(get("/task/{id}", 1L))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.id").value(1))
+            .andExpect(jsonPath("$.title").value("Test task"))
+            .andExpect(jsonPath("$.description").value("Description"))
+            .andExpect(jsonPath("$.status").value("PENDING"));
+    }
+
+    @Test
+    void getTaskByIdShouldReturn404WhenTaskDoesNotExist() throws Exception {
+        when(taskService.getTaskById(999L)).thenThrow(new TaskNotFoundException(999L));
+
+        mockMvc.perform(get("/task/{id}", 999L))
+            .andExpect(status().isNotFound())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.error").value("TASK_NOT_FOUND"))
+            .andExpect(jsonPath("$.message").value("Task not found with id: 999"));
+    }
+
+    @Test
     void createTaskShouldReturn201WithCreatedTask() throws Exception {
         final Long taskId = 123L;
         final String taskTitle = "New Task";

@@ -14,6 +14,7 @@ import org.springframework.dao.DataAccessResourceFailureException;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -83,6 +84,26 @@ class TaskServiceTest {
         assertThat(result.getTitle()).isEqualTo("New task");
         assertThat(result.getDescription()).isEqualTo("Description");
         assertThat(result.getStatus()).isEqualTo(TaskStatus.PENDING);
+    }
+
+    @Test
+    void getTaskByIdShouldReturnTaskWhenFound() {
+        Task task = new Task(1L, "Test task", "Description", TaskStatus.PENDING, LocalDateTime.of(2026, 3, 1, 12, 0));
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
+
+        Task result = taskService.getTaskById(1L);
+
+        assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.getTitle()).isEqualTo("Test task");
+    }
+
+    @Test
+    void getTaskByIdShouldThrowWhenNotFound() {
+        when(taskRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> taskService.getTaskById(999L))
+            .isInstanceOf(TaskNotFoundException.class)
+            .hasMessageContaining("Task not found with id: 999");
     }
 
     @Test

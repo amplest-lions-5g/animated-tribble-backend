@@ -27,10 +27,17 @@ public class TaskService {
         return taskRepository.save(task);
     }
 
+    public Task getTaskById(Long id) {
+        return taskRepository.findById(id)
+            .orElseThrow(() -> new TaskNotFoundException(id));
+    }
+
     public void deleteTask(Long id) {
         if (!taskRepository.existsById(id)) {
             throw new TaskNotFoundException(id);
         }
         taskRepository.deleteById(id);
     }
+
+    
 }

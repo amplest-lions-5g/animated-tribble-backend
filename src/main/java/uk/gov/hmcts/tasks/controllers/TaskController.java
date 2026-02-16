@@ -30,6 +30,12 @@ public class TaskController {
         return ok(tasks);
     }
 
+    @GetMapping(value = "/task/{id}", produces = "application/json")
+    public ResponseEntity<Task> getTaskById(@PathVariable Long id) {
+        Task task = taskService.getTaskById(id);
+        return ok(task);
+    }
+
     @PostMapping(value = "/task", produces = "application/json")
     public ResponseEntity<Task> createTask(@Valid @RequestBody Task task) {
         Task createdTask = taskService.createTask(task);
