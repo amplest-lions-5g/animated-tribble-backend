@@ -107,6 +107,32 @@ class TaskServiceTest {
     }
 
     @Test
+    void updateTaskShouldUpdateAndReturnTask() {
+        Task existingTask = new Task(1L, "Old title", "Old desc", TaskStatus.PENDING, LocalDateTime.of(2026, 3, 1, 12, 0));
+        Task updatedTask = new Task(1L, "New title", "New desc", TaskStatus.IN_PROGRESS, LocalDateTime.of(2026, 4, 1, 12, 0));
+        Task inputTask = new Task(null, "New title", "New desc", TaskStatus.IN_PROGRESS, LocalDateTime.of(2026, 4, 1, 12, 0));
+
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(existingTask));
+        when(taskRepository.save(existingTask)).thenReturn(updatedTask);
+
+        Task result = taskService.updateTask(1L, inputTask);
+
+        assertThat(result.getTitle()).isEqualTo("New title");
+        assertThat(result.getDescription()).isEqualTo("New desc");
+        assertThat(result.getStatus()).isEqualTo(TaskStatus.IN_PROGRESS);
+    }
+
+    @Test
+    void updateTaskShouldThrowWhenTaskDoesNotExist() {
+        Task inputTask = new Task(null, "Title", "Desc", TaskStatus.PENDING, LocalDateTime.of(2026, 3, 1, 12, 0));
+        when(taskRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> taskService.updateTask(999L, inputTask))
+            .isInstanceOf(TaskNotFoundException.class)
+            .hasMessageContaining("Task not found with id: 999");
+    }
+
+    @Test
     void deleteTaskShouldDeleteWhenTaskExists() {
         when(taskRepository.existsById(1L)).thenReturn(true);
 

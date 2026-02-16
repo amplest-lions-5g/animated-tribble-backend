@@ -18,12 +18,14 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -292,6 +294,68 @@ class TaskControllerTest {
             .contains("title: Title is required")
             .contains("status: Status is required")
             .contains("dueDate: Due date is required");
+    }
+
+    @Test
+    void updateTaskShouldReturn200WithUpdatedTask() throws Exception {
+        Task updatedTask = new Task(1L, "Updated title", "Updated desc", TaskStatus.IN_PROGRESS, LocalDateTime.of(2026, 4, 1, 12, 0));
+
+        when(taskService.updateTask(eq(1L), any(Task.class))).thenReturn(updatedTask);
+
+        mockMvc.perform(put("/task/{id}", 1L)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "title": "Updated title",
+                        "description": "Updated desc",
+                        "status": "IN_PROGRESS",
+                        "dueDate": "2026-04-01T12:00:00"
+                    }
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.id").value(1))
+            .andExpect(jsonPath("$.title").value("Updated title"))
+            .andExpect(jsonPath("$.description").value("Updated desc"))
+            .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+    }
+
+    @Test
+    void updateTaskShouldReturn404WhenTaskDoesNotExist() throws Exception {
+        when(taskService.updateTask(eq(999L), any(Task.class)))
+            .thenThrow(new TaskNotFoundException(999L));
+
+        mockMvc.perform(put("/task/{id}", 999L)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "title": "Some title",
+                        "description": "Some desc",
+                        "status": "PENDING",
+                        "dueDate": "2026-03-01T12:00:00"
+                    }
+                    """))
+            .andExpect(status().isNotFound())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.error").value("TASK_NOT_FOUND"))
+            .andExpect(jsonPath("$.message").value("Task not found with id: 999"));
+    }
+
+    @Test
+    void updateTaskShouldReturn400WhenValidationFails() throws Exception {
+        mockMvc.perform(put("/task/{id}", 1L)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "title": "",
+                        "status": "PENDING",
+                        "dueDate": "2026-03-01T12:00:00"
+                    }
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.error").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.message").value("title: Title is required"));
     }
 
     @Test

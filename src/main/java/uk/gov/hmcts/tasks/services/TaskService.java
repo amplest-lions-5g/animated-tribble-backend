@@ -32,6 +32,18 @@ public class TaskService {
             .orElseThrow(() -> new TaskNotFoundException(id));
     }
 
+    public Task updateTask(Long id, Task task) {
+        Task existingTask = taskRepository.findById(id)
+            .orElseThrow(() -> new TaskNotFoundException(id));
+
+        existingTask.setTitle(task.getTitle());
+        existingTask.setDescription(task.getDescription());
+        existingTask.setStatus(task.getStatus());
+        existingTask.setDueDate(task.getDueDate());
+
+        return taskRepository.save(existingTask);
+    }
+
     public void deleteTask(Long id) {
         if (!taskRepository.existsById(id)) {
             throw new TaskNotFoundException(id);
