@@ -16,8 +16,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -104,4 +106,163 @@ class TaskControllerTest {
             .contains("DATABASE_ERROR")
             .contains("A database error occurred");
     }
+
+    @Test
+    void createTaskShouldReturn201WithCreatedTask() throws Exception {
+        final Long taskId = 123L;
+        final String taskTitle = "New Task";
+        final String taskDescription = "Task description";
+        final TaskStatus taskStatus = TaskStatus.PENDING;
+        final LocalDateTime taskDueDate = LocalDateTime.of(2026, 3, 1, 12, 0);
+
+        final Task responseTask = new Task(taskId, taskTitle, taskDescription, taskStatus, taskDueDate);
+
+        when(taskService.createTask(any(Task.class)))
+            .thenReturn(responseTask);
+
+        mockMvc.perform(post("/task")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "title": "%s",
+                        "description": "%s",
+                        "status": "%s",
+                        "dueDate": "%s"
+                    }
+                    """.formatted(taskTitle, taskDescription, taskStatus, taskDueDate)))
+            .andExpect(status().isCreated())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.id").value(taskId))
+            .andExpect(jsonPath("$.title").value(taskTitle))
+            .andExpect(jsonPath("$.description").value(taskDescription))
+            .andExpect(jsonPath("$.status").value(taskStatus.name()));
+    }
+
+    @Test
+    void createTaskShouldReturn201WithCreatedTaskNoDescription() throws Exception {
+        final Long taskId = 123L;
+        final String taskTitle = "New Task";
+        final String taskDescription = null;
+        final TaskStatus taskStatus = TaskStatus.PENDING;
+        final LocalDateTime taskDueDate = LocalDateTime.of(2026, 3, 1, 12, 0);
+
+        final Task responseTask = new Task(taskId, taskTitle, taskDescription, taskStatus, taskDueDate);
+
+        when(taskService.createTask(any(Task.class)))
+            .thenReturn(responseTask);
+
+        mockMvc.perform(post("/task")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "title": "%s",
+                        "status": "%s",
+                        "dueDate": "%s"
+                    }
+                    """.formatted(taskTitle, taskStatus, taskDueDate)))
+            .andExpect(status().isCreated())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.id").value(taskId))
+            .andExpect(jsonPath("$.title").value(taskTitle))
+            .andExpect(jsonPath("$.status").value(taskStatus.name()));
+    }
+
+    @Test
+    void createTaskShouldReturn400WhenTitleIsBlank() throws Exception {
+        mockMvc.perform(post("/task")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "title": "",
+                        "description": "Some description",
+                        "status": "PENDING",
+                        "dueDate": "2026-03-01T12:00:00"
+                    }
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.error").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.message").value("title: Title is required"));
+    }
+
+    @Test
+    void createTaskShouldReturn400WhenTitleIsMissing() throws Exception {
+        mockMvc.perform(post("/task")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "description": "Some description",
+                        "status": "PENDING",
+                        "dueDate": "2026-03-01T12:00:00"
+                    }
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.error").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.message").value("title: Title is required"));
+    }
+
+    @Test
+    void createTaskShouldReturn400WhenStatusIsMissing() throws Exception {
+        mockMvc.perform(post("/task")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "title": "New Task",
+                        "description": "Some description",
+                        "dueDate": "2026-03-01T12:00:00"
+                    }
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.error").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.message").value("status: Status is required"));
+    }
+
+    @Test
+    void createTaskShouldReturn400WhenDueDateIsMissing() throws Exception {
+        mockMvc.perform(post("/task")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "title": "New Task",
+                        "description": "Some description",
+                        "status": "PENDING"
+                    }
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.error").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.message").value("dueDate: Due date is required"));
+    }
+
+    @Test
+    void createTaskShouldReturn400WhenMultipleFieldsAreMissing() throws Exception {
+        mockMvc.perform(post("/task")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "description": "Some description"
+                    }
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.error").value("VALIDATION_ERROR"));
+
+        var result = mockMvc.perform(post("/task")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "description": "Some description"
+                    }
+                    """))
+            .andReturn();
+
+        assertThat(result.getResponse().getContentAsString())
+            .contains("VALIDATION_ERROR")
+            .contains("title: Title is required")
+            .contains("status: Status is required")
+            .contains("dueDate: Due date is required");
+    }
+
 }

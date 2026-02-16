@@ -1,13 +1,14 @@
 package uk.gov.hmcts.tasks.controllers;
 
 import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import uk.gov.hmcts.tasks.models.Task;
-import uk.gov.hmcts.tasks.models.TaskStatus;
 import uk.gov.hmcts.tasks.services.TaskService;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.springframework.http.ResponseEntity.ok;
@@ -24,5 +25,11 @@ public class TaskController {
     public ResponseEntity<List<Task>> getAllTasks() {
         List<Task> tasks = taskService.getAllTasks();
         return ok(tasks);
+    }
+
+    @PostMapping(value = "/task", produces = "application/json")
+    public ResponseEntity<Task> createTask(@Valid @RequestBody Task task) {
+        Task createdTask = taskService.createTask(task);
+        return ResponseEntity.status(201).body(createdTask);
     }
 }

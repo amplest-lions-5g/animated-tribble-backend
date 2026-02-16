@@ -6,8 +6,8 @@ Design the API contract before writing any business logic.
 Proposed Endpoints:
 
 Method	Path	Description
-POST	/tasks	Create a new task
 GET	/tasks	List all tasks (with optional filters)
+POST /task	Create a new task
 GET	/tasks/{id}	Retrieve a single task by ID
 PUT	/tasks/{id}	Update an existing task
 DELETE	/tasks/{id}	Delete a task

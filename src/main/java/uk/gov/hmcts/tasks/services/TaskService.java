@@ -23,4 +23,8 @@ public class TaskService {
         taskRepository.findAll().forEach(tasks::add);
         return tasks;
     }
+
+    public Task createTask(Task task) {
+        throw new UnsupportedOperationException("Task creation is not implemented yet");
+    }
 }
