@@ -9,6 +9,7 @@ import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.hmcts.tasks.models.Task;
+import uk.gov.hmcts.tasks.models.TaskNotFoundException;
 import uk.gov.hmcts.tasks.models.TaskStatus;
 import uk.gov.hmcts.tasks.services.TaskService;
 
@@ -17,7 +18,10 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -265,4 +269,23 @@ class TaskControllerTest {
             .contains("dueDate: Due date is required");
     }
 
+    @Test
+    void deleteTaskShouldReturn204WhenTaskExists() throws Exception {
+        doNothing().when(taskService).deleteTask(1L);
+
+        mockMvc.perform(delete("/task/{id}", 1L))
+            .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void deleteTaskShouldReturn404WhenTaskDoesNotExist() throws Exception {
+        doThrow(new TaskNotFoundException(999L))
+            .when(taskService).deleteTask(999L);
+
+        mockMvc.perform(delete("/task/{id}", 999L))
+            .andExpect(status().isNotFound())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.error").value("TASK_NOT_FOUND"))
+            .andExpect(jsonPath("$.message").value("Task not found with id: 999"));
+    }
 }

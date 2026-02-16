@@ -6,6 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.hmcts.tasks.models.Task;
+import uk.gov.hmcts.tasks.models.TaskNotFoundException;
 import uk.gov.hmcts.tasks.models.TaskStatus;
 import uk.gov.hmcts.tasks.repository.TaskRepository;
 
@@ -17,6 +18,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -81,5 +83,23 @@ class TaskServiceTest {
         assertThat(result.getTitle()).isEqualTo("New task");
         assertThat(result.getDescription()).isEqualTo("Description");
         assertThat(result.getStatus()).isEqualTo(TaskStatus.PENDING);
+    }
+
+    @Test
+    void deleteTaskShouldDeleteWhenTaskExists() {
+        when(taskRepository.existsById(1L)).thenReturn(true);
+
+        taskService.deleteTask(1L);
+
+        verify(taskRepository).deleteById(1L);
+    }
+
+    @Test
+    void deleteTaskShouldThrowWhenTaskDoesNotExist() {
+        when(taskRepository.existsById(999L)).thenReturn(false);
+
+        assertThatThrownBy(() -> taskService.deleteTask(999L))
+            .isInstanceOf(TaskNotFoundException.class)
+            .hasMessageContaining("Task not found with id: 999");
     }
 }

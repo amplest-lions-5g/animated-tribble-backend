@@ -2,6 +2,7 @@ package uk.gov.hmcts.tasks.services;
 
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.tasks.models.Task;
+import uk.gov.hmcts.tasks.models.TaskNotFoundException;
 import uk.gov.hmcts.tasks.repository.TaskRepository;
 
 import java.util.ArrayList;
@@ -24,5 +25,12 @@ public class TaskService {
 
     public Task createTask(Task task) {
         return taskRepository.save(task);
+    }
+
+    public void deleteTask(Long id) {
+        if (!taskRepository.existsById(id)) {
+            throw new TaskNotFoundException(id);
+        }
+        taskRepository.deleteById(id);
     }
 }
