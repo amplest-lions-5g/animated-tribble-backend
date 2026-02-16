@@ -1,6 +1,6 @@
 Implementation Plan
 
-Phase 1: Define the OpenAPI / Swagger Specification
+(DONE) Phase 1: Define the OpenAPI / Swagger Specification
 Design the API contract before writing any business logic.
 
 Proposed Endpoints:
@@ -12,9 +12,9 @@ GET	/tasks/{id}	Retrieve a single task by ID
 PUT	/tasks/{id}	Update an existing task
 DELETE	/tasks/{id}	Delete a task
 
-Phase 2: Add infastructure classes
+(DONE) Phase 2: Add infastructure classes
 
-Phase 3: Implmement each endpoint with unit tests
+Phase 3: Implement each endpoint with unit tests
 
 Phase 4: Integrate front-end and backend
 
