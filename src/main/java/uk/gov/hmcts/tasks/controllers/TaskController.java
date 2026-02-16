@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.gov.hmcts.tasks.models.Task;
 import uk.gov.hmcts.tasks.models.TaskStatus;
+import uk.gov.hmcts.tasks.services.TaskService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -13,12 +14,15 @@ import static org.springframework.http.ResponseEntity.ok;
 
 @RestController
 public class TaskController {
+    TaskService taskService;
+
+     public TaskController(TaskService taskService) {
+        this.taskService = taskService;
+    }
 
     @GetMapping(value = "/tasks", produces = "application/json")
     public ResponseEntity<List<Task>> getAllTasks() {
-        Task task = new Task(1L, "Complete annual security training",
-                "Finish the mandatory information security and GDPR awareness modules",
-                TaskStatus.COMPLETED, LocalDateTime.of(2026, 1, 15, 9, 30));
-        return ok(List.of(task));
+        List<Task> tasks = taskService.getAllTasks();
+        return ok(tasks);
     }
 }

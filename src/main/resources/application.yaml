@@ -27,7 +27,7 @@ spring:
   application:
     name: Dev Test
   datasource:
-    url: jdbc:mysql://localhost:3306/devtest
+    url: jdbc:mysql://localhost:3306/tasks
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: devtest
     password: devtest
