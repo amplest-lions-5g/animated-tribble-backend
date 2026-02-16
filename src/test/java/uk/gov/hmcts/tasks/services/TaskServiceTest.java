@@ -67,4 +67,19 @@ class TaskServiceTest {
             .isInstanceOf(DataAccessResourceFailureException.class)
             .hasMessageContaining("Unable to connect to database");
     }
+
+    @Test
+    void createTaskShouldSaveAndReturnTask() {
+        Task task = new Task(null, "New task", "Description", TaskStatus.PENDING, LocalDateTime.of(2026, 3, 1, 12, 0));
+        Task savedTask = new Task(1L, "New task", "Description", TaskStatus.PENDING, LocalDateTime.of(2026, 3, 1, 12, 0));
+
+        when(taskRepository.save(task)).thenReturn(savedTask);
+
+        Task result = taskService.createTask(task);
+
+        assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.getTitle()).isEqualTo("New task");
+        assertThat(result.getDescription()).isEqualTo("Description");
+        assertThat(result.getStatus()).isEqualTo(TaskStatus.PENDING);
+    }
 }

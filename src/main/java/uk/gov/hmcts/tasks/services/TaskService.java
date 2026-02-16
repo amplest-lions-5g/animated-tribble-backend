@@ -2,10 +2,8 @@ package uk.gov.hmcts.tasks.services;
 
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.tasks.models.Task;
-import uk.gov.hmcts.tasks.models.TaskStatus;
 import uk.gov.hmcts.tasks.repository.TaskRepository;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,6 +23,6 @@ public class TaskService {
     }
 
     public Task createTask(Task task) {
-        throw new UnsupportedOperationException("Task creation is not implemented yet");
+        return taskRepository.save(task);
     }
 }
